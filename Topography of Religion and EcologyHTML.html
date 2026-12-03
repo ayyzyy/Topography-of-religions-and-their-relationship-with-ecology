@@ -1,0 +1,562 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Topography of Religion and Ecology</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a contour map where altitude is how far the sacred sits above nature. Traditions are summits, themes are the colored trails between them, and a side panel explains whatever is selected. */
+:root {
+  --bg: #EEF1EC;
+  --map: #E3EADF;
+  --surface: #F8FAF6;
+  --ink: #1B2923;
+  --muted: #53645B;
+  --line: #C6D1C9;
+  --contour: #8FA899;
+  --contour-idx: #5F7F6C;
+  --tint: #7A8F6A;
+  --b1: #7FB08F;
+  --b2: #D3B968;
+  --b3: #B98468;
+  --focus: #1D5FD1;
+  --tA: #2E7D4F; --tB: #B4561E; --tC: #7B4FA3; --tD: #1F6FB2;
+  --tE: #A07F08; --tF: #C23B6B; --tG: #2B3A34; --tH: #0E8783;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1511; --map: #111E19; --surface: #16241E; --ink: #E5EDE8; --muted: #9DB0A5;
+    --line: #293C33; --contour: #2F5242; --contour-idx: #5A8570; --tint: #9DB88A;
+    --b1: #5E9A72; --b2: #C2A650; --b3: #C48F72; --focus: #7AA7FF;
+    --tA: #5DBB84; --tB: #E58B5A; --tC: #B38EDB; --tD: #6AAEE6;
+    --tE: #E2BE40; --tF: #F07FA6; --tG: #C9D6CF; --tH: #4FC8C2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1511; --map: #111E19; --surface: #16241E; --ink: #E5EDE8; --muted: #9DB0A5;
+  --line: #293C33; --contour: #2F5242; --contour-idx: #5A8570; --tint: #9DB88A;
+  --b1: #5E9A72; --b2: #C2A650; --b3: #C48F72; --focus: #7AA7FF;
+  --tA: #5DBB84; --tB: #E58B5A; --tC: #B38EDB; --tD: #6AAEE6;
+  --tE: #E2BE40; --tF: #F07FA6; --tG: #C9D6CF; --tH: #4FC8C2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55;
+  font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+header p.lede { font-size: 17px; color: var(--muted); max-width: 62ch; }
+
+/* map block */
+.maparea { display: flex; flex-direction: column; gap: 14px; }
+.controls { display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 13px/1 var(--font-body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+}
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--ink)); display: inline-block; flex: none; }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); }
+.chip:hover { border-color: var(--muted); }
+.keyline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.keyline span { display: inline-flex; align-items: center; gap: 8px; }
+.keyline svg { width: 34px; height: 8px; flex: none; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr) 360px; } .panel { position: sticky; top: 16px; } }
+.mapbox { background: var(--map); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.mapbox svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.c-fill { fill: var(--tint); fill-opacity: .07; stroke: none; }
+.c-line { fill: none; stroke: var(--contour); stroke-width: 1; }
+.c-idx { fill: none; stroke: var(--contour-idx); stroke-width: 1.6; }
+.zone { font-family: var(--font-mono); fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.axis { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.edge .hit { fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; }
+.edge .ln { fill: none; stroke: var(--ec); stroke-width: 2.6; stroke-linecap: round; opacity: .78; transition: opacity .15s, stroke-width .15s; }
+.edge.cmp .ln { stroke-dasharray: 2 7; stroke-width: 3.2; }
+.edge .mid { fill: var(--map); stroke: var(--ec); stroke-width: 2.4; cursor: pointer; transition: opacity .15s; }
+.edge.cmp .mid { fill: var(--ec); }
+.edge.dim .ln { opacity: .09; }
+.edge.dim .mid { opacity: .15; }
+.edge.on .ln { opacity: 1; stroke-width: 4.4; }
+.edge.on.cmp .ln { stroke-width: 5; }
+.edge:focus-visible { outline: none; }
+.edge:focus-visible .mid { stroke: var(--focus); stroke-width: 4; }
+.node { cursor: pointer; transition: opacity .15s; }
+.node .halo { fill: var(--map); fill-opacity: .0; }
+.node .dot { stroke: var(--ink); stroke-width: 2.6; }
+.node text { font-family: var(--font-display); font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--map); stroke-width: 5px; stroke-linejoin: round; }
+.node .sub { font-family: var(--font-mono); font-weight: 400; fill: var(--muted); }
+.node.dim { opacity: .28; }
+.node.sel .dot { stroke-width: 5; }
+.node:focus, .node:focus-visible { outline: none; }
+.node:focus-visible .dot { stroke: var(--focus); stroke-width: 5; }
+.node:hover .dot { stroke-width: 4.5; }
+
+/* panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel .kick { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel .kick i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--ink)); flex: none; }
+.panel h2 { font-size: 24px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > b { font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.field p, .panel li { font-size: 14.5px; }
+.panel ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.src { font-size: 12.5px; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 3px 7px; color: var(--ink); }
+.linklist { display: flex; flex-direction: column; gap: 6px; }
+.lk { text-align: left; font: 500 13.5px/1.35 var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+.lk i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; transform: translateY(0px); }
+.lk:hover { border-color: var(--muted); }
+.lk small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.basis { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.clear { align-self: flex-start; font: 500 13px var(--font-body); color: var(--ink); background: none; border: none; text-decoration: underline; cursor: pointer; padding: 0; }
+button:focus-visible, .chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* findings and table */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card p { font-size: 14.5px; color: var(--muted); }
+.card .eyebrow { color: var(--ink); }
+section.block { display: flex; flex-direction: column; gap: 14px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 880px; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+td:first-child { font-family: var(--font-display); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+.band-pill { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; border: 1.5px solid var(--ink); }
+.note { font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+.sources { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.sources b { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Religion and Ecology · Final project</div>
+    <h1>Topography of Religion and Ecology</h1>
+    <p class="lede">Eight traditions drawn as peaks on a contour map. The higher the ground, the further the sacred sits above nature. The colored trails between them show where traditions treat nature, humans and responsibility in similar ways, and each trail says why.</p>
+  </header>
+
+  <div class="maparea">
+    <div class="controls">
+      <div class="chips" id="chips" role="group" aria-label="Filter trails by theme"></div>
+      <div class="keyline" aria-hidden="true">
+        <span><svg viewBox="0 0 34 8"><line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Link drawn in the readings</span>
+        <span><svg viewBox="0 0 34 8"><line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="2 7"/></svg>Link drawn by comparing readings</span>
+        <span>Select a tradition or a trail marker for details</span>
+      </div>
+    </div>
+    <div class="split">
+      <div class="mapbox" id="mapbox"></div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2>What the terrain shows</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="eyebrow">Altitude</div>
+        <h3>Where the sacred sits shapes the ecological ethic</h3>
+        <p>Where the sacred is in the land or the cosmos itself (Cree, Aboriginal, Chinese), the ethic reads as kinship and reciprocity. Where a Creator stands above creation (Judaism, Christianity, Islam), it reads as duty, stewardship and law. Kinsley sets this contrast out directly in Chapter 6.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Faultlines</div>
+        <h3>Every peak has a crack in it</h3>
+        <p>Hinduism holds maya and prakriti against the goddess Earth. Buddhism holds detachment against Buddha nature. Chinese religion holds Confucian cultivation against Taoist letting-be. Christianity holds otherworldly salvation against ecotheology. Islam holds khalifa against nature as muslim. Judaism holds text-centered study against Eco-Kosher.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Bridges</div>
+        <h3>Practice builds the trails between regions</h3>
+        <p>The most direct crossings are practices: Eco-Kosher meeting feng-shui, Sufi farms and Javanese eco-pesantren, Christian programs that work with Indigenous peoples, and village rites that mirror Aboriginal ones. Text-based arguments tend to stay inside their own tradition.</p>
+      </div>
+    </div>
+    <p class="note">Altitude is an interpretive device. It is built from the contrast Kinsley draws between cosmos-complete Chinese thought and religions with a Creator outside creation. The readings do not rank traditions, and each tradition contains voices on both sides of its faultline.</p>
+  </section>
+
+  <section class="block">
+    <h2>Field notes, side by side</h2>
+    <div class="tablewrap">
+      <table id="table">
+        <thead><tr><th>Tradition</th><th>Altitude of the sacred</th><th>How it sees nature</th><th>Role of humans</th><th>Pressure point</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block sources">
+    <h2>Sources</h2>
+    <p><b>Kinsley, David.</b> <i>Ecology and Religion: Ecological Spirituality in Cross-Cultural Perspective.</i> Prentice Hall. Introduction; Ch. 1, The Mistassini Cree; Ch. 2, Australian Aboriginal Religion; Ch. 5, Hinduism; Ch. 6, Chinese Religions; Ch. 7, Buddhism.</p>
+    <p><b>Yale Forum on Religion and Ecology, overview essays.</b> Hava Tirosh-Samuelson on Judaism; Heather Eaton on Christianity; Zainal Abidin Bagir and Najiyah Martiam on Islam.</p>
+    <p>Kinsley Chapters 3 and 4 and the Yale essays on other traditions were not part of the assigned set, so they are not mapped here.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var THEMES = {
+    A: { name: "Sacred land, living nature" },
+    B: { name: "Reciprocity and ritual duty" },
+    C: { name: "Kinship and nonviolence" },
+    D: { name: "Stewardship" },
+    E: { name: "Conduct and the land's wellbeing" },
+    F: { name: "Restraint and consumption" },
+    G: { name: "Wholeness against dualism" },
+    H: { name: "Practice and exchange" }
+  };
+  var BANDS = {
+    1: "Sacred within the land or cosmos",
+    2: "Sacred in nature, with strands that renounce it",
+    3: "Creator above creation"
+  };
+  var BAND_H = { 1: 0.3, 2: 0.55, 3: 0.85 };
+
+  var NODES = [
+    { id: "cree", name: "Mistassini Cree", short: "Cree", band: 1,
+      nature: "Game animals answer to animal masters, spirits who decide whether a hunt succeeds. A kill counts as a gift from the animal, and the land is split into hunting territories that hunters read closely for signs of how the animals are doing.",
+      humans: "Hunters answer the gift with ritual respect, such as disposing of bones properly and leaving a campsite as a sacred place. An elder steward of each territory decides who hunts, when and how hard, and areas are left alone for years so game can recover.",
+      fault: "Winter camps follow old hunting rites, while summer settlement life centers on the Catholic church and store-bought goods. Many Cree treat winter as the purer season.",
+      terms: ["animal masters", "gift exchange", "steward", "hunting territory"], src: "Kinsley, Ch. 1" },
+    { id: "abor", name: "Australian Aboriginal religion", short: "Aboriginal", band: 1,
+      nature: "The land is alive with meaning. Dream Time ancestors shaped every feature, and songlines record that story so a person can read the landscape like a musical score.",
+      humans: "A person is the incarnate spirit of a particular place, so identity, kinship and conception all tie back to the land. Increase ceremonies renew the species of a person's totem, so people and land depend on each other.",
+      fault: "The bond is local. Kinsley describes people who are uprooted from their own country as disoriented and suffering, and he reports that the Aboriginal population fell from about 300,000 to under 100,000.",
+      terms: ["Dream Time", "songlines", "totem", "increase ceremonies"], src: "Kinsley, Ch. 2" },
+    { id: "chin", name: "Chinese religions", short: "Chinese", band: 1,
+      nature: "The cosmos is complete in itself, “a web that knows no weaver.” Ch'i moves through everything, yin and yang alternate in harmony, and feng-shui and landscape painting set people inside the landscape.",
+      humans: "Confucian cosmic humanism makes people the elder siblings of creation, charged with refining human culture to fit the cosmos. Taoist wu-wei advises letting things be, and Chuang-tzu mocks the idea that human views are the standard for the world.",
+      fault: "Confucians favor active cultivation of society and nature. Taoists warn that improving the world causes disharmony and prefer simple rural life.",
+      terms: ["ch'i", "yin-yang", "feng-shui", "wu-wei", "shan shui"], src: "Kinsley, Ch. 6" },
+    { id: "hind", name: "Hinduism", short: "Hinduism", band: 2,
+      nature: "Natural forces are deities: fire as Agni, earth as the goddess Prithivi, the Ganges as a goddess, India as Mother. The universe is pictured as a living body (Purusha, the golden egg, the lotus), an image Kinsley quotes as “a vast ecosystem.”",
+      humans: "Atman is identical with Brahman, so the self widens beyond the ego to include other beings. Rebirth crosses species, ahimsa shapes diet and daily conduct, and village rituals refresh the local goddess.",
+      fault: "Maya and prakriti suggest world denial, with matter as something to tame or escape. Kinsley argues the tradition also carries strong world-affirming themes.",
+      terms: ["Agni", "Prithivi", "Ganga", "advaita", "ahimsa", "samsara"], src: "Kinsley, Ch. 5" },
+    { id: "budd", name: "Buddhism", short: "Buddhism", band: 2,
+      nature: "All beings are interdependent, pictured as Indra's jewel net. In China and Japan, from roughly the 8th to the 12th century, masters argued that even rocks and trees carry Buddha nature.",
+      humans: "Meditation loosens egocentric craving, and empathy reaches every creature through ahimsa and the bodhisattva vow. Kinsley reads the Buddhist fire of desire as a critique of consumer culture.",
+      fault: "Indian Buddhism stresses suffering and detachment. East Asian Buddhism meets older nature reverence such as Shinto and treats nature as sacred in itself.",
+      terms: ["ahimsa", "Indra's net", "bodhisattva", "Buddha nature"], src: "Kinsley, Ch. 7" },
+    { id: "jews", name: "Judaism", short: "Judaism", band: 3,
+      nature: "Creation is “very good” but neither perfect nor intrinsically holy, and the Earth belongs to God. Ecological guidance comes through revealed commands, and the covenant ties the Land's fertility to how Israel behaves.",
+      humans: "People are temporary caretakers who “till and protect.” Bal tashchit (do not destroy), the ban on needless animal suffering, the Sabbath and the sabbatical year all set limits. The essay treats social justice as eco-justice.",
+      fault: "Rabbinic culture made Torah study the lens on nature, which kept Jews at a distance from it. Many influential environmentalists of Jewish descent worked outside the tradition, and Genesis 1:28 is still debated.",
+      terms: ["bal tashchit", "tza'ar ba'alei chayim", "shemitah", "Eco-Kosher"], src: "Yale FORE, Tirosh-Samuelson" },
+    { id: "chri", name: "Christianity", short: "Christianity", band: 3,
+      nature: "Much Christian history treated nature as fallen or beside the point, with salvation aimed at another world and dualisms such as heaven and earth, spirit and matter. Ecotheology retrieves creation theologies that connect nature with divine presence.",
+      humans: "Reinterpretations present humans as steward, gardener or Earth-keeper rather than ruler. Ecotheology works by retrieval, reinterpretation and reconstruction, and institutions include the World Council of Churches' JPIC program and Laudato Si'.",
+      fault: "Lynn White's charge that Christianity's devaluing of nature fed the crisis forced a rethink, though the essay says there is no direct cause and effect. Christian-influenced cultures still correlate with extractive economies and heavy consumption.",
+      terms: ["ecotheology", "stewardship", "JPIC", "Laudato Si'", "ecojustice"], src: "Yale FORE, Eaton" },
+    { id: "isla", name: "Islam", short: "Islam", band: 3,
+      nature: "Nature is itself muslim, since it submits to God's will, and tawhid (one Creator) grounds all existence. The Qur'an also treats nature as an object of contemplation.",
+      humans: "Humans are khalifa, God's vicegerents or stewards, and readers place this anywhere from the top of the chain of being to a view where every life form has intrinsic value. Shari'a works as fatwa, as law and as ethics (maqasid), and traditions such as hima protect land.",
+      fault: "Critics find khalifa anthropocentric. The essay adds that ecology is still marginal in contemporary Islamic thought and that much writing is defensive, so it points to lived practice such as Indonesian eco-pesantren, the Bumi Langit farm and Sufi farms in the US.",
+      terms: ["tawhid", "khalifa", "shari'a", "hima", "tayyib"], src: "Yale FORE, Bagir and Martiam" }
+  ];
+  var BY = {}; NODES.forEach(function (n) { BY[n.id] = n; });
+
+  // basis: "read" = the reading itself draws the link; "cmp" = drawn by comparing readings
+  var EDGES = [
+    { a: "cree", b: "abor", th: "B", basis: "cmp", bw: 0, bt: -50,
+      title: "Taking from the land creates a duty to give back",
+      why: "Cree hunters receive animals as gifts and answer with ritual respect, while stewards watch the game and rest areas. Aboriginal people hold increase ceremonies that renew the species of their totem. In both, a living landscape is kept going by human ritual obligation.",
+      ev: [["Cree: hunting as a reciprocal exchange with animal masters; stewards monitor game levels.", "Kinsley, Ch. 1"], ["Aboriginal: people and land are mutually dependent; people renew totem species through ritual.", "Kinsley, Ch. 2"]] },
+    { a: "abor", b: "hind", th: "A", basis: "read", bw: 40, bt: 40,
+      title: "Identity is tied to a particular place",
+      why: "Kinsley compares Hindu village religion directly with Aboriginal religion. A Hindu villager belongs to a local goddess whose body is the village, much as an Aboriginal person belongs to a specific country. Rites that return vitality to the land, sometimes with blood offerings, appear in both.",
+      ev: [["“As in the case of Australian Aboriginal religion, one's identity is directly tied to the land.”", "Kinsley, Ch. 5"], ["Village goddess shown by a navel stone or a head set in the ground.", "Kinsley, Ch. 5"]] },
+    { a: "cree", b: "hind", th: "A", basis: "read", bw: 90, bt: -60,
+      title: "Nature is full of powers that need rapport",
+      why: "Kinsley says Hinduism resembles many native religions in seeing the natural world as pervaded by spirits with whom people must keep up a relationship. Cree hunters keep the same kind of relationship with animal masters.",
+      ev: [["Hinduism is “similar to many native religions” in seeing nature pervaded by spirits.", "Kinsley, Ch. 5"], ["Cree hunters read the presence or absence of game as a sign of the animal spirits' mood.", "Kinsley, Ch. 1"]] },
+    { a: "cree", b: "budd", th: "C", basis: "read", bw: -50, bt: -40,
+      title: "Animals count as moral beings",
+      why: "In the Jataka tales the Buddha-to-be appears as an animal who acts with compassion. Kinsley says this weakens the line between humans and other species, “as in Cree and other native cultures.”",
+      ev: [["Jataka stories show animals as capable of ethical action.", "Kinsley, Ch. 7"], ["Cree hunters treat animals as willing givers who must be respected.", "Kinsley, Ch. 1"]] },
+    { a: "cree", b: "chin", th: "A", basis: "read", bw: 20, bt: 30,
+      title: "Settle by fitting into the landscape",
+      why: "Kinsley sets feng-shui beside the Mistassini Cree preference for dwellings on the west or north bank of a lake, facing east or south, with shelter behind. Both nestle into the land instead of sitting exposed on it, and both treat careful siting as something that pays off.",
+      ev: [["Feng-shui prefers south-facing slopes, water nearby, and hills or trees to the north and west.", "Kinsley, Ch. 6"], ["“These preferences are not unlike those of the Mistassini Cree.”", "Kinsley, Ch. 6"]] },
+    { a: "hind", b: "budd", th: "C", basis: "read", bw: 0, bt: 40,
+      title: "Ahimsa and rebirth bind all life together",
+      why: "Both traditions teach nonviolence toward every creature and assume rebirth across species. If you have been an animal and will be one again, cruelty toward one makes little sense. Kinsley also connects the vegetarian rationale to the ecology of food chains.",
+      ev: [["Buddhism shares ahimsa with Hinduism and Jainism.", "Kinsley, Ch. 7"], ["Samsara includes plants, animals and gods; vegetarianism and Gandhi's nonviolence follow from it.", "Kinsley, Ch. 5"]] },
+    { a: "hind", b: "chin", th: "A", basis: "read", bw: -30, bt: 30,
+      title: "The cosmos is alive, but the exit differs",
+      why: "Kinsley writes that Chinese thought, “as in Hinduism and several native cultures,” treats the cosmos as alive. The difference is escape: world denial is common in Indian religions and rare in Chinese ones, where harmony with the cosmos is the goal.",
+      ev: [["Reality as an organism pervaded by ch'i.", "Kinsley, Ch. 6"], ["The universe pictured as the body of Purusha and as a golden egg.", "Kinsley, Ch. 5"]] },
+    { a: "budd", b: "chin", th: "A", basis: "read", bw: 25, bt: 30,
+      title: "Buddhism meets Asian nature reverence",
+      why: "When Buddhism reached China and Japan, interdependence combined with older reverence for nature. Chinese Buddhists asked whether non-sentient things could become Buddhas, and Japanese Buddhists, working alongside Shinto, answered that rocks and trees are sacred in themselves.",
+      ev: [["The debate over Buddha nature in rocks and trees, roughly 8th to 12th century.", "Kinsley, Ch. 7"], ["Shinto kami are tied to mountains, streams, wind and sun; the shrine is the landscape.", "Kinsley, Ch. 7"]] },
+    { a: "chin", b: "chri", th: "G", basis: "read", bw: -60, bt: 60,
+      title: "A cosmos with no outside, against a creator outside it",
+      why: "Kinsley contrasts the Chinese cosmos, which was not made by anyone and has no outside, with biblical religions in which a being outside creation made the world and human life is a sojourn. The Christianity essay confirms the dualisms that followed: heaven and earth, spirit and matter, culture and nature.",
+      ev: [["Chinese religion has no hierarchy of spirit over matter; heaven is part of the cosmos.", "Kinsley, Ch. 6"], ["Dualist imagery and otherworldly salvation had to be excavated by ecotheologians.", "Yale FORE, Eaton"]] },
+    { a: "jews", b: "chri", th: "D", basis: "cmp", bw: 30, bt: 40,
+      title: "Rereading Genesis as care, not rule",
+      why: "Both essays start from Lynn White's charge that the Bible licenses domination. Both answer with the same move: the human task is to till and keep a garden that belongs to God, so the human role is steward, gardener or Earth-keeper.",
+      ev: [["The Earth belongs to God; humans “till and protect” as loving gardeners.", "Yale FORE, Tirosh-Samuelson"], ["Humanity reread as ecological steward, gardener or Earth-keeper rather than having dominion.", "Yale FORE, Eaton"]] },
+    { a: "jews", b: "isla", th: "D", basis: "cmp", bw: 40, bt: 50,
+      title: "Trustees under divine law",
+      why: "Both place ownership with God and humans as trustees, and both turn that into law. Judaism has bal tashchit and the ban on needless animal suffering. Islam has shari'a, hima and maqasid. Both extend food law into ecological and labor ethics, as Eco-Kosher does and as tayyib does beyond halal, and both have writers making the case for vegetarianism.",
+      ev: [["Bal tashchit, tza'ar ba'alei chayim, Eco-Kosher, and vegetarianism as the scriptural ideal.", "Yale FORE, Tirosh-Samuelson"], ["Khalifa, shari'a as fatwa, fiqh and ethics, hima, and food ethics beyond halal.", "Yale FORE, Bagir and Martiam"]] },
+    { a: "chri", b: "isla", th: "D", basis: "cmp", bw: 30, bt: 40,
+      title: "Steward or vicegerent, and the anthropocentrism charge",
+      why: "Each tradition gives humans a special responsibility and each is criticized for putting humans first. Both respond by retrieving old sources and reconstructing them, and both essays turn to grassroots practice for answers.",
+      ev: [["Ecotheology by retrieval, reinterpretation and reconstruction; critique of anthropocentrism.", "Yale FORE, Eaton"], ["Haq's “retrieval and reconstruction”; Afrasiabi's critique of vicegerency; a spectrum of readings of khalifa.", "Yale FORE, Bagir and Martiam"]] },
+    { a: "jews", b: "hind", th: "E", basis: "cmp", bw: -40, bt: 40,
+      title: "Moral conduct and the health of the land",
+      why: "The Hebrew covenant says the Land stays fertile while Israel keeps God's will and fails when it sins. Hindu texts describe the earth goddess offended by immoral conduct, so right behavior and the earth's wellbeing are tied together. Each tradition builds a moral reciprocity into the land.",
+      ev: [["When Israel sins, the Land loses fertility; social justice is eco-justice.", "Yale FORE, Tirosh-Samuelson"], ["Prithivi is offended by unethical acts; humans owe the earth inoffensive conduct.", "Kinsley, Ch. 5"]] },
+    { a: "jews", b: "chin", th: "H", basis: "read", bw: -40, bt: -50,
+      title: "Eco-Kosher meets feng-shui",
+      why: "The Judaism essay reports that some rabbis have fused Eco-Kosher with kabbalistic principles and with the Chinese art of feng-shui. It is a direct borrowing of a practice for placing things in harmony with the land.",
+      ev: [["Eco-Kosher combined with feng-shui as an ecological art of spatial arrangement.", "Yale FORE, Tirosh-Samuelson"], ["Feng-shui as the art of adapting dwellings to the local currents of ch'i.", "Kinsley, Ch. 6"]] },
+    { a: "budd", b: "chri", th: "F", basis: "cmp", bw: 20, bt: -40,
+      title: "Consumption as the root problem",
+      why: "Kinsley reads the Buddhist fire of desire as a critique of the consumer idea of the human being, and early monks wore rags and ate leftovers as a protest against waste. The Christianity essay notes that Christian-influenced cultures correlate with extractive economies and extreme consumption, and cites Laudato Si' on the mechanisms behind poverty and ecological ruin.",
+      ev: [["We burn up ourselves and our world pursuing unnecessary desires; monks as an early recycling critique.", "Kinsley, Ch. 7"], ["A correlation between Christian-influenced cultures and extreme consumption; Laudato Si' on integral ecology.", "Yale FORE, Eaton"]] },
+    { a: "isla", b: "abor", th: "H", basis: "cmp", bw: 130, bt: -80,
+      title: "Local practice rooted in a place",
+      why: "The Islam essay argues that Muslim ecological norms also come from lived practice in particular places, and that local practice is valuable because it is deeply rooted in its own land. It discusses indigenous Ammatoan rituals alongside Javanese and American Sufi farms. Aboriginal religion shows the same place-bound identity in its strongest form.",
+      ev: [["Local practices “may resist universalizing” but promise sustainable practice rooted in their own land.", "Yale FORE, Bagir and Martiam"], ["A person is an incarnate spirit of one specific place.", "Kinsley, Ch. 2"]] },
+    { a: "chri", b: "cree", th: "H", basis: "read", bw: -150, bt: -110,
+      title: "Church and hunting camp under one calendar",
+      why: "Kinsley describes the Cree year as split: winter hunting rites on the land and summer settlement life centered on the Catholic church. The Christianity essay says the Justice, Peace and Integrity of Creation program opens the possibility of working locally with Indigenous peoples.",
+      ev: [["Winter religion relates to hunting; summer religion focuses on the Catholic church.", "Kinsley, Ch. 1"], ["JPIC opens possibilities of working locally with Indigenous peoples.", "Yale FORE, Eaton"]] }
+  ];
+
+  var LAYOUTS = {
+    wide: { W: 1000, H: 700, fs: 20, sub: 15, r: 17, sigma: 105,
+      pos: { cree: [150, 200], abor: [170, 500], chin: [310, 350], budd: [500, 190], hind: [520, 500],
+             jews: [790, 160], chri: [880, 370], isla: [770, 550] },
+      zones: [[40, 42, "Sacred in the land"], [330, 42, "Sacred in nature, and beyond it"], [700, 42, "Creator above creation"]],
+      axis: { x1: 40, y1: 668, x2: 960, y2: 668, lab: "Sea level to summit", labx: 500, laby: 690 } },
+    tall: { W: 600, H: 1060, fs: 25, sub: 15, r: 21, sigma: 90,
+      pos: { cree: [120, 120], abor: [430, 170], chin: [270, 320], budd: [140, 540], hind: [450, 600],
+             jews: [120, 840], chri: [330, 960], isla: [490, 810] },
+      zones: [[24, 36, "Sacred in the land"], [24, 424, "Sacred in nature, and beyond it"], [24, 706, "Creator above creation"]],
+      axis: null }
+  };
+
+  var mapbox = document.getElementById("mapbox");
+  var panel = document.getElementById("panel");
+  var chips = document.getElementById("chips");
+  var state = { sel: null, theme: null, layout: null };
+  var svgEl = null;
+
+  function themeVar(k) { return "var(--t" + k + ")"; }
+
+  function field(L) {
+    var s = 8, n = Math.ceil(L.W / s), m = Math.ceil(L.H / s), v = new Array(n * m);
+    var ids = Object.keys(L.pos), two = 2 * L.sigma * L.sigma;
+    for (var j = 0; j < m; j++) {
+      for (var i = 0; i < n; i++) {
+        var x = i * s, y = j * s, z = 0;
+        for (var k = 0; k < ids.length; k++) {
+          var p = L.pos[ids[k]], dx = x - p[0], dy = y - p[1];
+          z += BAND_H[BY[ids[k]].band] * Math.exp(-(dx * dx + dy * dy) / two);
+        }
+        z += 0.035 * Math.sin(x * 0.021 + 1.3) * Math.cos(y * 0.017 + 0.4) + 0.025 * Math.sin((x + y) * 0.031);
+        v[j * n + i] = z;
+      }
+    }
+    return { v: v, n: n, m: m, s: s };
+  }
+
+  function curve(L, e, key) {
+    var a = L.pos[e.a], b = L.pos[e.b];
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len, bend = e[key];
+    var cx = mx + nx * bend * 2, cy = my + ny * bend * 2;
+    var mid = [0.25 * a[0] + 0.5 * cx + 0.25 * b[0], 0.25 * a[1] + 0.5 * cy + 0.25 * b[1]];
+    return { d: "M" + a[0] + "," + a[1] + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + b[0] + "," + b[1], mid: mid };
+  }
+
+  function build() {
+    var narrow = mapbox.clientWidth < 620;
+    var key = narrow ? "tall" : "wide", bendKey = narrow ? "bt" : "bw";
+    var L = LAYOUTS[key]; state.layout = key;
+    var f = field(L);
+    var thresholds = d3.range(0.07, 1.15, 0.07);
+    var contours = d3.contours().size([f.n, f.m]).thresholds(thresholds)(f.v);
+    var path = d3.geoPath(d3.geoIdentity().scale(f.s));
+    var h = '<svg viewBox="0 0 ' + L.W + ' ' + L.H + '" role="group" aria-label="Contour map of eight religious traditions linked by shared ecological themes">';
+    contours.forEach(function (c, i) {
+      var cls = (i % 4 === 3) ? "c-idx" : "c-line", dd = path(c);
+      if (!dd) return;
+      h += '<path class="c-fill" d="' + dd + '"/>' + '<path class="' + cls + '" d="' + dd + '"/>';
+    });
+    L.zones.forEach(function (z) {
+      h += '<text class="zone" x="' + z[0] + '" y="' + z[1] + '" font-size="' + L.sub + '">' + z[2] + '</text>';
+    });
+    if (L.axis) {
+      var a = L.axis;
+      h += '<line class="axis" x1="' + a.x1 + '" y1="' + a.y1 + '" x2="' + a.x2 + '" y2="' + a.y2 + '"/>' +
+           '<path class="axis" d="M' + (a.x2 - 10) + ',' + (a.y2 - 6) + ' L' + a.x2 + ',' + a.y2 + ' L' + (a.x2 - 10) + ',' + (a.y2 + 6) + '"/>' +
+           '<text class="zone" text-anchor="middle" x="' + a.labx + '" y="' + a.laby + '" font-size="' + (L.sub + 1) + '">' + a.lab + ' →</text>';
+    }
+    EDGES.forEach(function (e, i) {
+      var c = curve(L, e, bendKey);
+      h += '<g class="edge ' + (e.basis === "cmp" ? "cmp" : "rd") + '" data-i="' + i + '" style="--ec:' + themeVar(e.th) + '" tabindex="0" role="button" aria-label="Trail between ' + BY[e.a].short + ' and ' + BY[e.b].short + ': ' + THEMES[e.th].name + '">' +
+           '<path class="hit" d="' + c.d + '"/><path class="ln" d="' + c.d + '"/>' +
+           '<circle class="mid" cx="' + c.mid[0].toFixed(1) + '" cy="' + c.mid[1].toFixed(1) + '" r="' + (L.r * 0.5) + '"/></g>';
+    });
+    NODES.forEach(function (n) {
+      var p = L.pos[n.id], col = "var(--b" + n.band + ")";
+      var ly = p[1] + L.r + L.fs + 2;
+      var anchor = "middle";
+      h += '<g class="node" data-id="' + n.id + '" tabindex="0" role="button" aria-label="' + n.name + '">' +
+           '<circle class="halo" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (L.r + 14) + '"/>' +
+           '<circle class="dot" cx="' + p[0] + '" cy="' + p[1] + '" r="' + L.r + '" fill="' + col + '"/>' +
+           '<text text-anchor="' + anchor + '" x="' + p[0] + '" y="' + ly + '" font-size="' + L.fs + '">' + n.short + '</text>' +
+           '</g>';
+    });
+    h += '</svg>';
+    mapbox.innerHTML = h;
+    svgEl = mapbox.firstChild;
+    wire();
+    apply();
+  }
+
+  function wire() {
+    svgEl.querySelectorAll(".node").forEach(function (g) {
+      var id = g.getAttribute("data-id");
+      g.addEventListener("click", function () { select({ k: "node", id: id }); });
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select({ k: "node", id: id }); } });
+    });
+    svgEl.querySelectorAll(".edge").forEach(function (g) {
+      var i = +g.getAttribute("data-i");
+      g.addEventListener("click", function () { select({ k: "edge", id: i }); });
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select({ k: "edge", id: i }); } });
+    });
+  }
+
+  function touches(e, id) { return e.a === id || e.b === id; }
+
+  function apply() {
+    if (!svgEl) return;
+    var s = state.sel;
+    svgEl.querySelectorAll(".edge").forEach(function (g) {
+      var i = +g.getAttribute("data-i"), e = EDGES[i], dim = false, on = false;
+      if (state.theme && e.th !== state.theme) dim = true;
+      if (s && s.k === "node") { if (touches(e, s.id)) { on = true; dim = state.theme && e.th !== state.theme; } else dim = true; }
+      if (s && s.k === "edge") { if (s.id === i) { on = true; dim = false; } else dim = true; }
+      g.classList.toggle("dim", !!dim); g.classList.toggle("on", !!on);
+    });
+    svgEl.querySelectorAll(".node").forEach(function (g) {
+      var id = g.getAttribute("data-id"), dim = false, sel = false;
+      if (s && s.k === "node") { sel = s.id === id; dim = !sel && !EDGES.some(function (e) { return touches(e, s.id) && touches(e, id); }); }
+      if (s && s.k === "edge") { var e = EDGES[s.id]; dim = !(touches(e, id)); sel = !dim; }
+      g.classList.toggle("dim", dim); g.classList.toggle("sel", sel);
+    });
+  }
+
+  function link(i, from) {
+    var e = EDGES[i], other = e.a === from ? e.b : e.a;
+    return '<button class="lk" style="--c:' + themeVar(e.th) + '" data-edge="' + i + '"><i></i><span>' + BY[other].short + ' <small>' + THEMES[e.th].name + '</small></span></button>';
+  }
+
+  function render() {
+    var s = state.sel, h = "";
+    if (!s) {
+      h = '<div class="kick"><i></i>How to read this</div><h2>Start anywhere</h2>' +
+          '<div class="field"><p>Each peak is a tradition. Its color shows where it sits on the altitude scale: green for the sacred within the land, gold for nature that is sacred but also left behind, and brown for a Creator above creation.</p></div>' +
+          '<div class="field"><p>Each trail is a shared way of treating nature. The dot on a trail opens the reason for the link and the passages that support it. Use the theme buttons above the map to follow one idea across the whole terrain.</p></div>' +
+          '<div class="field"><b>On the map</b><p>' + NODES.length + ' traditions, ' + EDGES.length + ' trails, ' + Object.keys(THEMES).length + ' themes.</p></div>';
+    } else if (s.k === "node") {
+      var n = BY[s.id], lk = [];
+      EDGES.forEach(function (e, i) { if (touches(e, n.id)) lk.push(link(i, n.id)); });
+      h = '<div class="kick"><i style="--c:var(--b' + n.band + ')"></i>' + BANDS[n.band] + '</div>' +
+          '<h2>' + n.name + '</h2>' +
+          '<div class="field"><b>How it sees nature</b><p>' + n.nature + '</p></div>' +
+          '<div class="field"><b>Role of humans</b><p>' + n.humans + '</p></div>' +
+          '<div class="field"><b>Pressure point</b><p>' + n.fault + '</p></div>' +
+          '<div class="field"><b>Key terms</b><div class="tags">' + n.terms.map(function (t) { return '<span class="tag">' + t + '</span>'; }).join("") + '</div></div>' +
+          '<div class="field"><b>Trails from here</b><div class="linklist">' + lk.join("") + '</div></div>' +
+          '<div class="src">Source: ' + n.src + '</div><button class="clear" data-clear>Clear selection</button>';
+    } else {
+      var e = EDGES[s.id];
+      h = '<div class="kick" style="--c:' + themeVar(e.th) + '"><i></i>' + THEMES[e.th].name + '</div>' +
+          '<h2>' + e.title + '</h2>' +
+          '<div class="tags"><button class="lk" data-node="' + e.a + '"><span>' + BY[e.a].name + '</span></button><button class="lk" data-node="' + e.b + '"><span>' + BY[e.b].name + '</span></button></div>' +
+          '<div class="field"><b>Why they are linked</b><p>' + e.why + '</p></div>' +
+          '<div class="field"><b>In the readings</b><ul>' + e.ev.map(function (x) { return '<li>' + x[0] + ' <span class="src">(' + x[1] + ')</span></li>'; }).join("") + '</ul></div>' +
+          '<div><span class="basis">' + (e.basis === "read" ? "Link drawn in the readings" : "Link drawn by comparing readings") + '</span></div>' +
+          '<button class="clear" data-clear>Clear selection</button>';
+    }
+    panel.innerHTML = h;
+    panel.querySelectorAll("[data-edge]").forEach(function (b) { b.addEventListener("click", function () { select({ k: "edge", id: +b.getAttribute("data-edge") }); }); });
+    panel.querySelectorAll("[data-node]").forEach(function (b) { b.addEventListener("click", function () { select({ k: "node", id: b.getAttribute("data-node") }); }); });
+    panel.querySelectorAll("[data-clear]").forEach(function (b) { b.addEventListener("click", function () { select(null); }); });
+  }
+
+  function select(s) {
+    if (s && state.sel && state.sel.k === s.k && state.sel.id === s.id) s = null;
+    state.sel = s; render(); apply();
+  }
+
+  function buildChips() {
+    var h = '<button class="chip" data-th="" aria-pressed="true"><i style="--c:var(--ink)"></i>All themes</button>';
+    Object.keys(THEMES).forEach(function (k) {
+      h += '<button class="chip" data-th="' + k + '" aria-pressed="false" style="--c:' + themeVar(k) + '"><i></i>' + THEMES[k].name + '</button>';
+    });
+    chips.innerHTML = h;
+    chips.querySelectorAll(".chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-th") || null;
+        state.theme = (state.theme === k) ? null : k;
+        chips.querySelectorAll(".chip").forEach(function (c) {
+          var ck = c.getAttribute("data-th") || null;
+          c.setAttribute("aria-pressed", String(ck === state.theme || (!ck && !state.theme)));
+        });
+        apply();
+      });
+    });
+  }
+
+  function buildTable() {
+    var tb = document.querySelector("#table tbody"), h = "";
+    NODES.forEach(function (n) {
+      h += '<tr><td>' + n.name + '</td><td><span class="band-pill" style="background:var(--b' + n.band + ')"></span>' + BANDS[n.band] + '</td><td>' + n.nature + '</td><td>' + n.humans + '</td><td>' + n.fault + '</td></tr>';
+    });
+    tb.innerHTML = h;
+  }
+
+  buildChips(); buildTable(); render(); build();
+  var last = mapbox.clientWidth;
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      var w = mapbox.clientWidth;
+      var want = w < 620 ? "tall" : "wide";
+      if (want !== state.layout && w > 0) build();
+      last = w;
+    }).observe(mapbox);
+  }
+})();
+</script>
+
+</body></html>
